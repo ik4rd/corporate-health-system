@@ -1,0 +1,13 @@
+{
+  "ageGroups": [
+    { "value": "18_29", "label": "18–29" },
+    { "value": "30_39", "label": "30–39" },
+    { "value": "40_49", "label": "40–49" },
+    { "value": "50_59", "label": "50–59" },
+    { "value": "60_PLUS", "label": "60+" }
+  ],
+  "sexes": [
+    { "value": "MALE", "label": "Мужской" },
+    { "value": "FEMALE", "label": "Женский" }
+  ]
+}

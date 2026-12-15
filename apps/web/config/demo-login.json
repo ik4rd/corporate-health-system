@@ -1,0 +1,7 @@
+{
+  "roles": [
+    { "role": "EMPLOYEE", "email": "employee@demo.ru" },
+    { "role": "EMPLOYER", "email": "employer@demo.ru" },
+    { "role": "INSURER", "email": "insurer@demo.ru" }
+  ]
+}

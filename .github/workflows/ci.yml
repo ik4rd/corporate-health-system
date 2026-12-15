@@ -1,0 +1,84 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: survey_test
+          POSTGRES_PASSWORD: survey_test
+        ports: [5432/tcp]
+        options: --health-cmd="pg_isready -U postgres -d survey_test" --health-interval=2s --health-timeout=3s --health-retries=20
+    defaults:
+      run:
+        working-directory: services/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.x"
+          cache-dependency-path: |
+            services/api/go.sum
+            packages/calccore/go.sum
+      - run: go vet ./...
+      - run: go test -race ./...
+        env:
+          TEST_DATABASE_URL: postgres://postgres:survey_test@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/survey_test
+
+  calccore:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/calccore
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.x"
+          cache-dependency-path: packages/calccore/go.sum
+      - run: go vet ./...
+      - run: go test ./...
+
+  generator:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools/synthetic_generator
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: pytest
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run gen:api -- --check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm exec -- playwright install --with-deps chromium
+      - run: make up smoke test-e2e
+        working-directory: .
+      - if: failure()
+        run: docker compose -f infra/compose.yaml logs --tail=80
+        working-directory: .

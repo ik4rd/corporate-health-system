@@ -1,0 +1,58 @@
+{
+  "height": 260,
+  "margin": { "top": 8, "right": 12, "bottom": 0, "left": -12 },
+  "grid": { "strokeDasharray": "3 3", "stroke": "#eef2f6" },
+  "tick": { "fontSize": 11, "fill": "#64748b" },
+  "tooltip": {
+    "borderRadius": 8,
+    "border": "1px solid #e2e8f0",
+    "fontSize": 12,
+    "labelStyle": { "color": "#0f172a", "fontWeight": 600 },
+    "itemStyle": { "paddingBottom": 2 }
+  },
+  "legend": { "fontSize": 12, "iconSize": 10 },
+  "riskBar": {
+    "radius": [0, 4, 4, 0],
+    "fallbackColor": "#3146c4",
+    "barSize": 22
+  },
+  "distribution": {
+    "height": 260,
+    "labelWidth": 158,
+    "margin": { "top": 4, "right": 36, "bottom": 0, "left": 0 },
+    "tickCount": 4
+  },
+  "highRiskLine": {
+    "name": "Высокий и очень высокий риск",
+    "stroke": "#e11d48",
+    "strokeWidth": 2.2,
+    "dotRadius": 3.5
+  },
+  "completenessLine": {
+    "name": "Полнота данных",
+    "stroke": "#3146c4",
+    "strokeWidth": 2,
+    "strokeDasharray": "4 4"
+  },
+  "trend": {
+    "riskTickCount": 4,
+    "completenessDomain": [0, 100],
+    "completenessTicks": [0, 50, 100]
+  },
+  "scenario": {
+    "moderateName": "Умеренный риск",
+    "moderateStroke": "#d97706",
+    "tickCount": 4,
+    "dotRadius": 3.5
+  },
+  "stepsArea": {
+    "stroke": "#3f5be0",
+    "strokeWidth": 2,
+    "fillColor": "#3f5be0",
+    "fillTopOpacity": 0.28,
+    "fillBottomOpacity": 0.02,
+    "averageStroke": "#94a3b8",
+    "averageStrokeDasharray": "4 4"
+  },
+  "stepsMinTickGap": 24
+}

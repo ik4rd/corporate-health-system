@@ -1,0 +1,7 @@
+.git
+.env
+.env.*
+*.md
+**/*_test.go
+Dockerfile
+.dockerignore

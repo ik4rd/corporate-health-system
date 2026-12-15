@@ -1,0 +1,9 @@
+{
+  "defaultPeriod": 6,
+  "periods": [
+    { "months": 3, "label": "3 мес" },
+    { "months": 6, "label": "6 мес" },
+    { "months": 12, "label": "12 мес" },
+    { "months": 18, "label": "18 мес" }
+  ]
+}

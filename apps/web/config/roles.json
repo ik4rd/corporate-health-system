@@ -1,0 +1,5 @@
+{
+  "EMPLOYEE": { "label": "Сотрудник", "home": "/employee/dashboard" },
+  "EMPLOYER": { "label": "Работодатель", "home": "/employer/dashboard" },
+  "INSURER": { "label": "Страховщик", "home": "/insurer/dashboard" }
+}

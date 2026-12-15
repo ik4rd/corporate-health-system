@@ -1,0 +1,13 @@
+{
+  "defaults": { "coverage": 70, "reduction": 25, "horizon": 12 },
+  "horizons": [3, 6, 12, 24],
+  "limits": {
+    "coverage": { "min": 0, "max": 100, "step": 5 },
+    "reduction": { "min": 0, "max": 100, "step": 5 }
+  },
+  "presets": [
+    { "label": "Базовый", "coverage": 40, "reduction": 15, "horizon": 12 },
+    { "label": "Активный", "coverage": 70, "reduction": 25, "horizon": 12 },
+    { "label": "Максимальный", "coverage": 100, "reduction": 40, "horizon": 12 }
+  ]
+}

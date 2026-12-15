@@ -1,0 +1,35 @@
+{
+  "maxScore": 26,
+  "levels": [
+    {
+      "code": "LOW",
+      "label": "Низкий",
+      "color": "#059669",
+      "tone": "bg-emerald-50 text-emerald-800 ring-emerald-200"
+    },
+    {
+      "code": "SLIGHTLY_ELEVATED",
+      "label": "Незначительно повышенный",
+      "color": "#65a30d",
+      "tone": "bg-lime-50 text-lime-800 ring-lime-200"
+    },
+    {
+      "code": "MODERATE",
+      "label": "Умеренный",
+      "color": "#d97706",
+      "tone": "bg-amber-50 text-amber-800 ring-amber-200"
+    },
+    {
+      "code": "HIGH",
+      "label": "Высокий",
+      "color": "#ea580c",
+      "tone": "bg-orange-50 text-orange-800 ring-orange-200"
+    },
+    {
+      "code": "VERY_HIGH",
+      "label": "Очень высокий",
+      "color": "#e11d48",
+      "tone": "bg-rose-50 text-rose-800 ring-rose-200"
+    }
+  ]
+}

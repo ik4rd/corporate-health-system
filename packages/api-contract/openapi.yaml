@@ -1,0 +1,1427 @@
+openapi: 3.1.0
+info:
+  title: Wellora API
+  version: 1.0.0
+  description: >
+    Публичный контракт Go API платформы Wellora. Аутентификация через HttpOnly cookies.
+    Все данные в демо-контуре синтетические.
+servers:
+  - url: /api/v1
+    description: Относительный путь за Nginx
+tags:
+  - name: system
+  - name: auth
+  - name: employee
+  - name: employer
+  - name: insurer
+
+paths:
+  /healthz:
+    get:
+      tags: [system]
+      operationId: getHealth
+      servers: [{ url: / }]
+      responses:
+        "200":
+          description: API отвечает
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, const: ok }
+
+  /readyz:
+    get:
+      tags: [system]
+      operationId: getReadiness
+      servers: [{ url: / }]
+      responses:
+        "200":
+          $ref: "#/components/responses/Readiness"
+        "503":
+          $ref: "#/components/responses/Readiness"
+
+  /meta:
+    get:
+      tags: [system]
+      operationId: getMeta
+      summary: Версия приложения и доступные модели
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Meta"
+
+  /auth/login:
+    post:
+      tags: [auth]
+      operationId: login
+      summary: Вход по email и паролю
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Пользователь и сессия
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Me"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+
+  /auth/demo:
+    post:
+      tags: [auth]
+      operationId: demoLogin
+      summary: Быстрый демо-вход по роли
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role:
+                  $ref: "#/components/schemas/Role"
+      responses:
+        "200":
+          description: Пользователь и сессия
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Me"
+        "400":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+
+  /auth/refresh:
+    post:
+      tags: [auth]
+      operationId: refresh
+      summary: Обновить access-token по refresh-cookie
+      responses:
+        "200":
+          description: Пользователь
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Me"
+        "401":
+          $ref: "#/components/responses/Error"
+
+  /auth/logout:
+    post:
+      tags: [auth]
+      operationId: logout
+      summary: Завершить сессию
+      responses:
+        "204":
+          description: Сессия завершена
+
+  /me:
+    get:
+      tags: [auth]
+      operationId: getMe
+      summary: Текущий пользователь
+      security: [{ cookieAuth: [] }]
+      responses:
+        "200":
+          description: Пользователь
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Me"
+        "401":
+          $ref: "#/components/responses/Error"
+
+  /employee/profile:
+    get:
+      tags: [employee]
+      operationId: getEmployeeProfile
+      security: [{ cookieAuth: [] }]
+      responses:
+        "200":
+          description: Профиль участника
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+        "403":
+          $ref: "#/components/responses/Error"
+    put:
+      tags: [employee]
+      operationId: updateEmployeeProfile
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileUpdate"
+      responses:
+        "200":
+          description: Обновлённый профиль
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+        "400":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+
+  /employee/synthetic-data:
+    post:
+      tags: [employee]
+      operationId: generateEmployeeSyntheticData
+      summary: Заполнить профиль и данные сотрудника синтетическими значениями (демо)
+      security: [{ cookieAuth: [] }]
+      responses:
+        "200":
+          description: Данные сгенерированы
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmployeeSyntheticResponse"
+        "403":
+          $ref: "#/components/responses/Error"
+
+  /employee/family:
+    get:
+      tags: [employee]
+      operationId: getEmployeeFamily
+      security: [{ cookieAuth: [] }]
+      responses:
+        "200":
+          description: Связанные участники
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FamilyResponse"
+
+  /employee/survey:
+    get:
+      tags: [employee]
+      operationId: getSurvey
+      security: [{ cookieAuth: [] }]
+      responses:
+        "200":
+          description: Последняя анкета или null
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SurveyResponse"
+    put:
+      tags: [employee]
+      operationId: saveSurvey
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SurveyInput"
+      responses:
+        "200":
+          description: Черновик сохранён
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SurveyWriteResponse"
+        "400":
+          $ref: "#/components/responses/Error"
+
+  /employee/survey/complete:
+    post:
+      tags: [employee]
+      operationId: completeSurvey
+      security: [{ cookieAuth: [] }]
+      responses:
+        "200":
+          description: Анкета завершена
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SurveyWriteResponse"
+        "409":
+          $ref: "#/components/responses/Error"
+
+  /employee/wearables:
+    get:
+      tags: [employee]
+      operationId: getWearables
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: from
+          in: query
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          schema: { type: string, format: date }
+      responses:
+        "200":
+          description: Дни и сводка
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WearableResponse"
+        "400":
+          $ref: "#/components/responses/Error"
+
+  /employee/observations:
+    get:
+      tags: [employee]
+      operationId: getObservations
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: type
+          in: query
+          schema: { type: string }
+        - name: from
+          in: query
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          schema: { type: string, format: date }
+      responses:
+        "200":
+          description: Наблюдения
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ObservationsResponse"
+        "400":
+          $ref: "#/components/responses/Error"
+
+  /employee/risks/findrisc/calculate:
+    post:
+      tags: [employee]
+      operationId: calculateRisk
+      security: [{ cookieAuth: [] }]
+      responses:
+        "200":
+          description: Новая оценка
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Risk"
+        "500":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/Error"
+
+  /employee/risks/latest:
+    get:
+      tags: [employee]
+      operationId: getLatestRisk
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: model
+          in: query
+          schema: { type: string, default: FINDRISC }
+      responses:
+        "200":
+          description: Последняя оценка
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Risk"
+        "404":
+          $ref: "#/components/responses/Error"
+
+  /employee/risks/history:
+    get:
+      tags: [employee]
+      operationId: getRiskHistory
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: model
+          in: query
+          schema: { type: string, default: FINDRISC }
+      responses:
+        "200":
+          description: История оценок
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RiskHistoryResponse"
+
+  /employee/recommendations:
+    get:
+      tags: [employee]
+      operationId: getRecommendations
+      security: [{ cookieAuth: [] }]
+      responses:
+        "200":
+          description: Рекомендации
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecommendationsResponse"
+
+  /employer/overview:
+    get:
+      tags: [employer]
+      operationId: getEmployerOverview
+      security: [{ cookieAuth: [] }]
+      responses:
+        "200":
+          description: Агрегированные KPI
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/Overview"
+                  - $ref: "#/components/schemas/Suppression"
+
+  /employer/risk-distribution:
+    get:
+      tags: [employer]
+      operationId: getRiskDistribution
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/Department"
+        - $ref: "#/components/parameters/AgeGroup"
+        - $ref: "#/components/parameters/Sex"
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+      responses:
+        "200":
+          description: Распределение или suppressed
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/Distribution"
+                  - $ref: "#/components/schemas/Suppression"
+
+  /employer/risk-factors:
+    get:
+      tags: [employer]
+      operationId: getRiskFactors
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/Department"
+        - $ref: "#/components/parameters/AgeGroup"
+        - $ref: "#/components/parameters/Sex"
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+      responses:
+        "200":
+          description: Факторы или suppressed
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/RiskFactors"
+                  - $ref: "#/components/schemas/Suppression"
+
+  /employer/cohorts:
+    get:
+      tags: [employer]
+      operationId: getCohorts
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/Department"
+        - $ref: "#/components/parameters/AgeGroup"
+        - $ref: "#/components/parameters/Sex"
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+      responses:
+        "200":
+          description: Когорты по подразделениям
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/Cohorts"
+                  - $ref: "#/components/schemas/Suppression"
+
+  /employer/trends:
+    get:
+      tags: [employer]
+      operationId: getTrends
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - name: months
+          in: query
+          description: Число последних месяцев от даты данных, если from не задана
+          schema: { type: integer, minimum: 1, maximum: 24, default: 6 }
+      responses:
+        "200":
+          description: Динамика по месяцам
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Trends"
+        "400":
+          $ref: "#/components/responses/Error"
+
+  /employer/scenarios/simulate:
+    post:
+      tags: [employer]
+      operationId: simulateEmployerScenario
+      summary: Прогноз распределения риска при заданных параметрах программы
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SimulationInput"
+      responses:
+        "200":
+          description: Прогноз по месяцам или suppressed
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/Simulation"
+                  - $ref: "#/components/schemas/Suppression"
+        "400":
+          $ref: "#/components/responses/Error"
+
+  /employer/synthetic-data:
+    post:
+      tags: [employer]
+      operationId: generateEmployerSyntheticData
+      summary: Добавить синтетических сотрудников с анкетами и оценками (демо)
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmployerSyntheticInput"
+      responses:
+        "200":
+          description: Сотрудники добавлены
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmployerSyntheticResponse"
+        "400":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+
+  /employer/data-quality:
+    get:
+      tags: [employer]
+      operationId: getDataQuality
+      security: [{ cookieAuth: [] }]
+      responses:
+        "200":
+          description: Заполненность источников
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/Overview"
+                  - $ref: "#/components/schemas/Suppression"
+
+  /employer/programs:
+    get:
+      tags: [employer]
+      operationId: getEmployerPrograms
+      security: [{ cookieAuth: [] }]
+      responses:
+        "200":
+          description: Программы
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProgramsResponse"
+
+  /insurer/overview:
+    get:
+      tags: [insurer]
+      operationId: getInsurerOverview
+      security: [{ cookieAuth: [] }]
+      responses:
+        "200":
+          description: Агрегированные KPI
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/Overview"
+                  - $ref: "#/components/schemas/Suppression"
+
+  /insurer/programs:
+    get:
+      tags: [insurer]
+      operationId: getInsurerPrograms
+      security: [{ cookieAuth: [] }]
+      responses:
+        "200":
+          description: Программы
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProgramsResponse"
+
+  /insurer/cost-scenarios/calculate:
+    post:
+      tags: [insurer]
+      operationId: calculateScenario
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScenarioInput"
+      responses:
+        "200":
+          description: Расчёт без сохранения
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScenarioResult"
+        "400":
+          $ref: "#/components/responses/Error"
+
+  /insurer/cost-scenarios:
+    get:
+      tags: [insurer]
+      operationId: listScenarios
+      security: [{ cookieAuth: [] }]
+      responses:
+        "200":
+          description: Сохранённые сценарии
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScenarioListResponse"
+    post:
+      tags: [insurer]
+      operationId: saveScenario
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScenarioInput"
+      responses:
+        "201":
+          description: Сохранённый сценарий
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedScenario"
+        "400":
+          $ref: "#/components/responses/Error"
+
+  /insurer/cost-scenarios/{id}:
+    get:
+      tags: [insurer]
+      operationId: getScenario
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Сохранённый сценарий
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedScenario"
+        "404":
+          $ref: "#/components/responses/Error"
+
+  /insurer/synthetic-data:
+    post:
+      tags: [insurer]
+      operationId: generateInsurerSyntheticData
+      summary: Создать синтетические сохранённые сценарии (демо)
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InsurerSyntheticInput"
+      responses:
+        "200":
+          description: Сценарии созданы
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InsurerSyntheticResponse"
+        "400":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: wellora_access
+
+  parameters:
+    Department:
+      name: department
+      in: query
+      schema: { type: string }
+    AgeGroup:
+      name: age_group
+      in: query
+      schema:
+        type: string
+        enum: [18_29, 30_39, 40_49, 50_59, 60_PLUS]
+    Sex:
+      name: sex
+      in: query
+      schema:
+        type: string
+        enum: [MALE, FEMALE]
+    From:
+      name: from
+      in: query
+      schema: { type: string, format: date }
+    To:
+      name: to
+      in: query
+      schema: { type: string, format: date }
+
+  responses:
+    Readiness:
+      description: Доступность PostgreSQL
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [status, dependencies]
+            properties:
+              status: { type: string, enum: [ok, degraded] }
+              dependencies:
+                type: object
+                required: [database]
+                properties:
+                  database: { type: string, enum: [ok, unavailable] }
+
+    Error:
+      description: Ошибка
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+
+  schemas:
+    Meta:
+      type: object
+      required:
+        [version, models, min_cohort_size, demo_mode, currency, language]
+      properties:
+        version: { type: string }
+        models:
+          type: array
+          items:
+            type: object
+            required: [name, version]
+            properties:
+              name: { type: string }
+              version: { type: string }
+        min_cohort_size: { type: integer, minimum: 2 }
+        demo_mode: { type: boolean }
+        currency: { type: string }
+        language: { type: string }
+
+    Role:
+      type: string
+      enum: [EMPLOYEE, EMPLOYER, INSURER]
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            request_id: { type: string }
+            fields:
+              type: object
+              additionalProperties: { type: string }
+
+    Organization:
+      type: object
+      required: [id, name, slug]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        slug: { type: string }
+
+    Me:
+      type: object
+      required: [id, email, role, member_id, member_external_id, organization]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        role: { $ref: "#/components/schemas/Role" }
+        member_id: { type: [string, "null"], format: uuid }
+        member_external_id: { type: [string, "null"] }
+        organization: { $ref: "#/components/schemas/Organization" }
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 1 }
+
+    Member:
+      type: object
+      required:
+        [
+          id,
+          external_id,
+          member_type,
+          relation,
+          department,
+          sex,
+          birth_date,
+          age_years,
+          height_cm,
+          weight_kg,
+          waist_cm,
+          coverage_started_at,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        external_id: { type: string }
+        member_type: { type: string }
+        relation: { type: string }
+        department: { type: [string, "null"] }
+        sex: { type: string, enum: [MALE, FEMALE] }
+        birth_date: { type: string, format: date }
+        age_years: { type: integer }
+        height_cm: { type: [number, "null"] }
+        weight_kg: { type: [number, "null"] }
+        waist_cm: { type: [number, "null"] }
+        coverage_started_at: { type: string, format: date }
+
+    ProfileUpdate:
+      type: object
+      properties:
+        height_cm: { type: [number, "null"], minimum: 50, maximum: 250 }
+        weight_kg: { type: [number, "null"], minimum: 20, maximum: 400 }
+        waist_cm: { type: [number, "null"], minimum: 30, maximum: 250 }
+
+    FamilyResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Member" }
+
+    Survey:
+      type: object
+      required:
+        [
+          id,
+          survey_type,
+          status,
+          physical_activity_30_min_daily,
+          vegetables_fruit_daily,
+          hypertension_medication,
+          previous_high_glucose,
+          family_history_diabetes,
+          smoking,
+          completed_at,
+          updated_at,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        survey_type: { type: string }
+        status: { type: string, enum: [DRAFT, COMPLETED] }
+        physical_activity_30_min_daily: { type: [boolean, "null"] }
+        vegetables_fruit_daily: { type: [boolean, "null"] }
+        hypertension_medication: { type: [boolean, "null"] }
+        previous_high_glucose: { type: [boolean, "null"] }
+        family_history_diabetes:
+          type: [string, "null"]
+          enum: [NONE, SECOND_DEGREE, FIRST_DEGREE, null]
+        smoking: { type: [boolean, "null"] }
+        completed_at: { type: [string, "null"], format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    SurveyResponse:
+      type: object
+      required: [survey]
+      properties:
+        survey:
+          oneOf:
+            - $ref: "#/components/schemas/Survey"
+            - type: "null"
+
+    SurveyWriteResponse:
+      type: object
+      required: [survey]
+      properties:
+        survey: { $ref: "#/components/schemas/Survey" }
+
+    SurveyInput:
+      type: object
+      properties:
+        physical_activity_30_min_daily: { type: [boolean, "null"] }
+        vegetables_fruit_daily: { type: [boolean, "null"] }
+        hypertension_medication: { type: [boolean, "null"] }
+        previous_high_glucose: { type: [boolean, "null"] }
+        family_history_diabetes:
+          type: [string, "null"]
+          enum: [NONE, SECOND_DEGREE, FIRST_DEGREE, null]
+        smoking: { type: [boolean, "null"] }
+
+    WearableDay:
+      type: object
+      required: [date, steps, sleep_minutes, resting_heart_rate, active_minutes]
+      properties:
+        date: { type: string, format: date }
+        steps: { type: integer }
+        sleep_minutes: { type: [integer, "null"] }
+        resting_heart_rate: { type: [integer, "null"] }
+        active_minutes: { type: [integer, "null"] }
+
+    WearableSummary:
+      type: object
+      required:
+        [days, average_steps, average_sleep_minutes, average_resting_heart_rate]
+      properties:
+        days: { type: integer }
+        average_steps: { type: integer }
+        average_sleep_minutes: { type: [integer, "null"] }
+        average_resting_heart_rate: { type: [integer, "null"] }
+
+    WearableResponse:
+      type: object
+      required: [items, summary]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/WearableDay" }
+        summary: { $ref: "#/components/schemas/WearableSummary" }
+
+    Observation:
+      type: object
+      required: [type, value_numeric, unit, observed_at, source]
+      properties:
+        type: { type: string }
+        value_numeric: { type: number }
+        unit: { type: string }
+        observed_at: { type: string, format: date-time }
+        source: { type: string }
+
+    ObservationsResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Observation" }
+
+    RiskFactor:
+      type: object
+      required: [code, label_ru, value, points, modifiable, sort_order]
+      properties:
+        code: { type: string }
+        label_ru: { type: string }
+        value: {}
+        points: { type: integer }
+        modifiable: { type: boolean }
+        sort_order: { type: integer }
+
+    Risk:
+      type: object
+      required:
+        [
+          id,
+          model,
+          model_version,
+          assessed_at,
+          status,
+          score,
+          risk_level,
+          risk_level_text,
+          data_completeness,
+          missing_fields,
+          factors,
+          disclaimer,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        model: { type: string }
+        model_version: { type: string }
+        assessed_at: { type: string, format: date-time }
+        status: { type: string, enum: [CALCULATED, INSUFFICIENT_DATA, FAILED] }
+        score: { type: [integer, "null"] }
+        risk_level:
+          type: [string, "null"]
+          enum: [LOW, SLIGHTLY_ELEVATED, MODERATE, HIGH, VERY_HIGH, null]
+        risk_level_text: { type: [string, "null"] }
+        data_completeness: { type: number }
+        missing_fields:
+          type: array
+          items: { type: string }
+        factors:
+          type: array
+          items: { $ref: "#/components/schemas/RiskFactor" }
+        disclaimer: { type: string }
+
+    EmployeeSyntheticResponse:
+      type: object
+      required:
+        [profile_updated, survey_completed, wearable_days, observations, risk]
+      properties:
+        profile_updated: { type: boolean }
+        survey_completed: { type: boolean }
+        wearable_days: { type: integer }
+        observations: { type: integer }
+        risk: { $ref: "#/components/schemas/Risk" }
+
+    EmployerSyntheticInput:
+      type: object
+      required: [employees]
+      properties:
+        employees: { type: integer, minimum: 1, maximum: 100 }
+
+    EmployerSyntheticResponse:
+      type: object
+      required:
+        [
+          employees_created,
+          surveys_created,
+          assessments_calculated,
+          wearable_days,
+          observations,
+        ]
+      properties:
+        employees_created: { type: integer }
+        surveys_created: { type: integer }
+        assessments_calculated: { type: integer }
+        wearable_days: { type: integer }
+        observations: { type: integer }
+
+    InsurerSyntheticInput:
+      type: object
+      required: [scenarios]
+      properties:
+        scenarios: { type: integer, minimum: 1, maximum: 10 }
+
+    InsurerSyntheticResponse:
+      type: object
+      required: [scenarios_created]
+      properties:
+        scenarios_created: { type: integer }
+
+    RiskHistoryResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Risk" }
+
+    Recommendation:
+      type: object
+      required:
+        [id, risk_assessment_id, code, title_ru, body_ru, priority, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        risk_assessment_id: { type: [string, "null"], format: uuid }
+        code: { type: string }
+        title_ru: { type: string }
+        body_ru: { type: string }
+        priority: { type: string, enum: [LOW, MEDIUM, HIGH] }
+        created_at: { type: string, format: date-time }
+
+    RecommendationsResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Recommendation" }
+
+    Metric:
+      type: object
+      required: [numerator, denominator, rate, denominator_description]
+      properties:
+        numerator: { type: integer }
+        denominator: { type: integer }
+        rate: { type: number }
+        denominator_description: { type: string }
+
+    VisibleMetric:
+      description: Метрика или null, если результат скрыт
+      oneOf:
+        - $ref: "#/components/schemas/Metric"
+        - type: "null"
+
+    Overview:
+      type: object
+      required:
+        [
+          suppressed,
+          organization_name,
+          total_employees,
+          total_family_members,
+          completed_surveys,
+          wearable_30d,
+          recent_bp,
+          recent_glucose,
+          calculated_findrisc,
+          data_as_of,
+        ]
+      properties:
+        suppressed: { type: boolean, const: false }
+        organization_name: { type: string }
+        total_employees: { type: integer }
+        total_family_members: { type: [integer, "null"] }
+        completed_surveys: { $ref: "#/components/schemas/VisibleMetric" }
+        wearable_30d: { $ref: "#/components/schemas/VisibleMetric" }
+        recent_bp: { $ref: "#/components/schemas/VisibleMetric" }
+        recent_glucose: { $ref: "#/components/schemas/VisibleMetric" }
+        calculated_findrisc: { $ref: "#/components/schemas/VisibleMetric" }
+        data_as_of: { type: string, format: date }
+
+    Suppression:
+      type: object
+      additionalProperties: false
+      required: [suppressed, cohort_size_bucket, message]
+      properties:
+        suppressed: { type: boolean, const: true }
+        cohort_size_bucket: { type: string }
+        message: { type: string }
+
+    RiskLevelItem:
+      type: object
+      required: [risk_level, risk_level_text, numerator, rate]
+      properties:
+        risk_level: { type: string }
+        risk_level_text: { type: string }
+        numerator: { type: integer }
+        rate: { type: number }
+
+    Distribution:
+      type: object
+      required:
+        [suppressed, denominator, denominator_description, items, high_risk]
+      properties:
+        suppressed: { type: boolean, const: false }
+        denominator: { type: integer }
+        denominator_description: { type: string }
+        items:
+          type: [array, "null"]
+          items: { $ref: "#/components/schemas/RiskLevelItem" }
+        high_risk: { $ref: "#/components/schemas/VisibleMetric" }
+
+    FactorItem:
+      type: object
+      required: [code, label_ru, numerator, rate, suppressed]
+      properties:
+        code: { type: string }
+        label_ru: { type: string }
+        numerator: { type: [integer, "null"] }
+        rate: { type: [number, "null"] }
+        suppressed: { type: boolean }
+
+    RiskFactors:
+      type: object
+      required:
+        [suppressed, denominator, denominator_description, items, smoking]
+      properties:
+        suppressed: { type: boolean, const: false }
+        denominator: { type: integer }
+        denominator_description: { type: string }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/FactorItem" }
+        smoking: { $ref: "#/components/schemas/VisibleMetric" }
+
+    CohortItem:
+      type: object
+      required: [department, denominator, high_risk, high_risk_rate, suppressed]
+      properties:
+        department: { type: string }
+        denominator: { type: integer }
+        high_risk: { type: [integer, "null"] }
+        high_risk_rate: { type: [number, "null"] }
+        suppressed: { type: boolean }
+
+    Cohorts:
+      type: object
+      required: [suppressed, filters, items]
+      properties:
+        suppressed: { type: boolean, const: false }
+        filters:
+          type: object
+          additionalProperties: { type: string }
+        items:
+          type: [array, "null"]
+          items: { $ref: "#/components/schemas/CohortItem" }
+
+    TrendItem:
+      type: object
+      required:
+        [
+          month,
+          denominator,
+          high_risk_numerator,
+          high_risk_rate,
+          completeness,
+          suppressed,
+        ]
+      properties:
+        month: { type: string }
+        denominator: { type: [integer, "null"] }
+        high_risk_numerator: { type: [integer, "null"] }
+        high_risk_rate: { type: [number, "null"] }
+        completeness: { type: [number, "null"] }
+        suppressed: { type: boolean }
+
+    Trends:
+      type: object
+      required: [from, to, items]
+      properties:
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/TrendItem" }
+
+    SimulationInput:
+      type: object
+      required: [coverage_rate, relative_risk_reduction, horizon_months]
+      properties:
+        coverage_rate: { type: number, minimum: 0, maximum: 1 }
+        relative_risk_reduction: { type: number, minimum: 0, maximum: 1 }
+        horizon_months: { type: integer, minimum: 1, maximum: 36 }
+
+    SimulationLevel:
+      type: object
+      required: [risk_level, risk_level_text, count, rate]
+      properties:
+        risk_level: { type: string }
+        risk_level_text: { type: string }
+        count: { type: number }
+        rate: { type: number }
+
+    SimulationPoint:
+      type: object
+      required: [month, month_offset, high_risk, high_risk_rate, levels]
+      properties:
+        month: { type: string }
+        month_offset: { type: integer }
+        high_risk: { type: number }
+        high_risk_rate: { type: number }
+        levels:
+          type: array
+          items: { $ref: "#/components/schemas/SimulationLevel" }
+
+    SimulationAssumptions:
+      type: object
+      required: [coverage_rate, relative_risk_reduction, horizon_months]
+      properties:
+        coverage_rate: { type: number }
+        relative_risk_reduction: { type: number }
+        horizon_months: { type: integer }
+
+    Simulation:
+      type: object
+      required:
+        [
+          suppressed,
+          as_of,
+          total,
+          baseline_high_risk,
+          baseline_high_risk_rate,
+          projected_high_risk,
+          projected_high_risk_rate,
+          absolute_reduction_rate,
+          affected,
+          detail_available,
+          assumptions,
+          items,
+        ]
+      properties:
+        suppressed: { type: boolean, const: false }
+        as_of: { type: string, format: date }
+        total: { type: integer }
+        baseline_high_risk: { type: number }
+        baseline_high_risk_rate: { type: number }
+        projected_high_risk: { type: number }
+        projected_high_risk_rate: { type: number }
+        absolute_reduction_rate: { type: number }
+        affected: { type: number }
+        detail_available: { type: boolean }
+        assumptions: { $ref: "#/components/schemas/SimulationAssumptions" }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/SimulationPoint" }
+
+    Program:
+      type: object
+      required:
+        [
+          id,
+          name,
+          description,
+          target_risk_model,
+          target_min_level,
+          default_cost_per_participant_rub,
+          is_active,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        description: { type: string }
+        target_risk_model: { type: string }
+        target_min_level: { type: string }
+        default_cost_per_participant_rub: { type: string }
+        is_active: { type: boolean }
+
+    ProgramsResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Program" }
+
+    ScenarioInput:
+      type: object
+      description: Доли округляются до четырёх знаков, суммы до копеек перед расчётом.
+      required:
+        [
+          target_population,
+          participation_rate,
+          event_probability,
+          relative_risk_reduction,
+          average_claim_cost_rub,
+          cost_per_participant_rub,
+        ]
+      properties:
+        program_id: { type: [string, "null"], format: uuid }
+        target_population: { type: integer, minimum: 1, maximum: 2147483647 }
+        participation_rate: { type: number, minimum: 0, maximum: 1 }
+        event_probability: { type: number, minimum: 0, maximum: 1 }
+        relative_risk_reduction: { type: number, minimum: 0, maximum: 1 }
+        average_claim_cost_rub:
+          { type: number, minimum: 0, exclusiveMaximum: 1000000000000 }
+        cost_per_participant_rub:
+          { type: number, minimum: 0, exclusiveMaximum: 1000000000000 }
+
+    ScenarioAssumptions:
+      type: object
+      required:
+        [
+          program_id,
+          target_population,
+          participation_rate,
+          event_probability,
+          relative_risk_reduction,
+          average_claim_cost_rub,
+          cost_per_participant_rub,
+        ]
+      properties:
+        program_id: { type: [string, "null"] }
+        target_population: { type: integer }
+        participation_rate: { type: string }
+        event_probability: { type: string }
+        relative_risk_reduction: { type: string }
+        average_claim_cost_rub: { type: string }
+        cost_per_participant_rub: { type: string }
+
+    ScenarioResult:
+      type: object
+      required:
+        [
+          participants,
+          baseline_expected_events,
+          baseline_expected_cost_rub,
+          avoided_events,
+          estimated_cost_avoided_rub,
+          program_cost_rub,
+          net_financial_effect_rub,
+          roi,
+          disclaimer,
+          assumptions,
+        ]
+      properties:
+        participants: { type: number }
+        baseline_expected_events: { type: number }
+        baseline_expected_cost_rub: { type: string }
+        avoided_events: { type: number }
+        estimated_cost_avoided_rub: { type: string }
+        program_cost_rub: { type: string }
+        net_financial_effect_rub: { type: string }
+        roi: { type: [string, "null"] }
+        disclaimer: { type: string }
+        assumptions: { $ref: "#/components/schemas/ScenarioAssumptions" }
+
+    SavedScenario:
+      allOf:
+        - $ref: "#/components/schemas/ScenarioResult"
+        - type: object
+          required: [id, created_at]
+          properties:
+            id: { type: string, format: uuid }
+            created_at: { type: string, format: date-time }
+
+    ScenarioSummary:
+      type: object
+      required:
+        [
+          id,
+          program_id,
+          created_at,
+          target_population,
+          participation_rate,
+          net_financial_effect_rub,
+          roi,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        program_id: { type: [string, "null"] }
+        created_at: { type: string, format: date-time }
+        target_population: { type: integer }
+        participation_rate: { type: number }
+        net_financial_effect_rub: { type: string }
+        roi: { type: [string, "null"] }
+
+    ScenarioListResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/ScenarioSummary" }

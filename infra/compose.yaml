@@ -1,0 +1,85 @@
+name: wellora
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-wellora}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wellora}
+      POSTGRES_DB: ${POSTGRES_DB:-wellora}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    image: &api-image ${COMPOSE_PROJECT_NAME}/api:local
+    build:
+      context: ../services/api
+      additional_contexts:
+        calccore: ../packages/calccore
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:${HTTP_PORT:-8080}}
+      DATABASE_URL: &database-url ${DATABASE_URL:-postgres://${POSTGRES_USER:-wellora}:${POSTGRES_PASSWORD:-wellora}@db:5432/${POSTGRES_DB:-wellora}?sslmode=disable}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-change-me-in-production}
+      DEMO_MODE: ${DEMO_MODE:-true}
+      ACCESS_TOKEN_TTL_MINUTES: ${ACCESS_TOKEN_TTL_MINUTES:-15}
+      REFRESH_TOKEN_TTL_HOURS: ${REFRESH_TOKEN_TTL_HOURS:-24}
+      MIN_COHORT_SIZE: ${MIN_COHORT_SIZE:-10}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      RUN_MIGRATIONS: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build: ../apps/web
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-8080}:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+    restart: unless-stopped
+
+  seed:
+    profiles: [demo]
+    build: ../tools/synthetic_generator
+    volumes:
+      - seed-data:/seed
+
+  importer:
+    profiles: [demo]
+    image: *api-image
+    entrypoint: ["/app/importer"]
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: *database-url
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-demo123}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    volumes:
+      - seed-data:/seed:ro
+    depends_on:
+      api:
+        condition: service_healthy
+      seed:
+        condition: service_completed_successfully
+    healthcheck:
+      disable: true
+
+volumes:
+  postgres-data:
+  seed-data:

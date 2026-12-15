@@ -1,0 +1,46 @@
+{
+  "fields": [
+    {
+      "key": "population",
+      "id": "population",
+      "label": "Популяция, чел.",
+      "inputMode": "numeric",
+      "default": "100"
+    },
+    {
+      "key": "participation",
+      "id": "participation",
+      "label": "Участие, %",
+      "inputMode": "decimal",
+      "default": "60"
+    },
+    {
+      "key": "eventProbability",
+      "id": "event",
+      "label": "Вероятность события, %",
+      "inputMode": "decimal",
+      "default": "10"
+    },
+    {
+      "key": "relativeReduction",
+      "id": "reduction",
+      "label": "Снижение риска, %",
+      "inputMode": "decimal",
+      "default": "25"
+    },
+    {
+      "key": "averageClaim",
+      "id": "claim",
+      "label": "Стоимость события, ₽",
+      "inputMode": "decimal",
+      "default": "120000"
+    },
+    {
+      "key": "costPerParticipant",
+      "id": "cost",
+      "label": "Стоимость участника, ₽",
+      "inputMode": "decimal",
+      "default": "15000"
+    }
+  ]
+}

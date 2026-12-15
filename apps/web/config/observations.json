@@ -1,0 +1,8 @@
+{
+  "SYSTOLIC_BP": { "label": "Систолическое давление", "unit": "мм рт. ст." },
+  "DIASTOLIC_BP": { "label": "Диастолическое давление", "unit": "мм рт. ст." },
+  "FASTING_GLUCOSE": { "label": "Глюкоза натощак", "unit": "ммоль/л" },
+  "TOTAL_CHOLESTEROL": { "label": "Общий холестерин", "unit": "ммоль/л" },
+  "WEIGHT": { "label": "Вес", "unit": "кг" },
+  "WAIST": { "label": "Обхват талии", "unit": "см" }
+}

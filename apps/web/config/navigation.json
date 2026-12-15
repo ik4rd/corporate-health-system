@@ -1,0 +1,28 @@
+{
+  "EMPLOYEE": [
+    { "href": "/employee/dashboard", "label": "Обзор", "icon": "dashboard" },
+    { "href": "/employee/profile", "label": "Профиль", "icon": "profile" },
+    { "href": "/employee/assessment", "label": "Анкета", "icon": "survey" },
+    { "href": "/employee/health", "label": "Активность", "icon": "activity" },
+    { "href": "/employee/risks", "label": "Оценка риска", "icon": "risk" },
+    {
+      "href": "/employee/recommendations",
+      "label": "Рекомендации",
+      "icon": "recommendations"
+    }
+  ],
+  "EMPLOYER": [
+    { "href": "/employer/dashboard", "label": "Обзор", "icon": "dashboard" },
+    { "href": "/employer/risks", "label": "Аналитика рисков", "icon": "analytics" },
+    { "href": "/employer/cohorts", "label": "Когорты", "icon": "cohorts" },
+    { "href": "/employer/trends", "label": "Динамика", "icon": "trends" },
+    { "href": "/employer/modeling", "label": "Моделирование", "icon": "scenario" },
+    { "href": "/employer/quality", "label": "Качество данных", "icon": "quality" },
+    { "href": "/employer/programs", "label": "Программы", "icon": "programs" }
+  ],
+  "INSURER": [
+    { "href": "/insurer/dashboard", "label": "Обзор", "icon": "dashboard" },
+    { "href": "/insurer/programs", "label": "Программы", "icon": "programs" },
+    { "href": "/insurer/scenarios", "label": "Сценарии ROI", "icon": "scenario" }
+  ]
+}

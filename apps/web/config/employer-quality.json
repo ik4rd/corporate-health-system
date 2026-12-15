@@ -1,0 +1,34 @@
+{
+  "sources": [
+    {
+      "key": "completed_surveys",
+      "label": "Анкеты здоровья",
+      "shortLabel": "Анкеты",
+      "hint": "Заполненные анкеты FINDRISC"
+    },
+    {
+      "key": "calculated_findrisc",
+      "label": "Оценки FINDRISC",
+      "shortLabel": "FINDRISC",
+      "hint": "Рассчитанный риск"
+    },
+    {
+      "key": "wearable_30d",
+      "label": "Носимые устройства",
+      "shortLabel": "Носимые устройства",
+      "hint": "Данные за последние 30 дней"
+    },
+    {
+      "key": "recent_bp",
+      "label": "Артериальное давление",
+      "shortLabel": "Давление",
+      "hint": "Измерение за последние 180 дней"
+    },
+    {
+      "key": "recent_glucose",
+      "label": "Глюкоза",
+      "shortLabel": "Глюкоза",
+      "hint": "Измерение за последние 180 дней"
+    }
+  ]
+}

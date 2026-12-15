@@ -1,0 +1,15 @@
+.git
+.env
+.env.*
+node_modules
+.next
+*.tsbuildinfo
+tests/e2e
+playwright.config.ts
+vitest.config.mts
+**/*.test.ts
+**/*.test.tsx
+Dockerfile
+.dockerignore
+test-results
+playwright-report
